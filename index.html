@@ -5,7 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HotGato Speed Reader</title>
-  <link rel="icon" href="hotgato_favi.jpg" type="image/jpeg" />
+  <link rel="icon" href="assets/favicon.ico" type="image/x-icon" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
+  <link rel="manifest" href="assets/site.webmanifest">
   <script src="core.js" defer></script>
   <script src="darkmode.js" defer></script>
   <link rel="stylesheet" href="style.css">
@@ -34,9 +38,10 @@
   <div id="lightdarktoggle" class="lightdarkselector" title="Toggle light mode and dark mode"><img
       src="lightbulb_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg"></div>
   <div class="mainContainer">
-    <img class="icon" src="hotgato_400.jpg">
-    <h1 class="title">HotGato Speed&nbsp;Reader</h1>
-
+    <nav>
+      <img class="icon" src="hotgato_400.jpg" title="Toob is a caliente kitten">
+      <h1 class="title">HotGato Speed&nbsp;Reader</h1>
+    </nav> 
     <div class="outputBlock">
       <div id="textOutput" class="">
         <p id="outputText">Your text will appear here...</p>
@@ -122,16 +127,14 @@
       <h3>About HotGato</h3>
       <ul>
         <li><strong>Private</strong> - All file uploads stay in your browser, nothing is uploaded to the internet or anywhere else.</li>
-        <li><strong>Editable</strong> - You can edit the code to suit your needs, or fork in Github.</li>
-        <li><strong>Secure</strong> - All code is client-side, you can download for offline use, and even get IT
+        <li><strong>Human</strong> - No AI summaries or slop, just your brain, faster.</li>
+        <li><strong>Secure</strong> - All code is client-side, available for offline use, and even get IT
           approval for use with confidential materials.</li>
         <li><strong>Accessible</strong> - Font selector includes a "bionic reading" setting and non-fungible
           'cursive' fonts for Dyslexia.</li>
         <li><strong>Comfortable</strong> - Speed automatically slows for all numbers and special characters so you can
           read 3.89 and 3.98 with ease.</li>
-        <li><strong>Thoughtful</strong> - Your settings are remembered in your browser for convenience.</li>
-        <li><strong>OpenSource</strong> - You are welcome to check the codebase for <a
-            href="https://github.com/TheRedJalapeno/HotGato_SpeedReader" target="_blank">HotGato on Github</a>.</li>
+        <li><strong>Thoughtful</strong> - Your settings are remembered in your browser for convenience, no servers involved.</li>
         <li><strong>Donation Supported</strong> - If you want to support me, you are invited to <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">buy one of my books</a> or <a href="https://donate.stripe.com/6oU5kC1BgcAf5CS1C79IQ09" target="_blank">donate via Stripe</a>.</li>
       </ul>
     </div>
@@ -139,6 +142,13 @@
     <div class="inputContainer">
       <h3>Links</h3>
       <div class="container">
+
+        <a class="extlinks" href="/libreoffice" target="_blank">
+          <div class="sidebyside">
+            <img class="linklogo" src="assets/libreoffice-writer-logo.svg">
+            <p>HotGato<br>for LibreOffice</p>
+          </div>
+        </a>
 
         <a class="extlinks"
           href="https://chromewebstore.google.com/detail/hotgato-speed-reader/ogecmlkfllamfilgdigmaifjcbmfhgib"
