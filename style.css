@@ -89,6 +89,8 @@ body {
 nav.offmain {
   border-bottom: 1px solid slategray;
   margin-bottom: 20px;
+  width: 800px;
+  max-width: 100%;
 }
 
 hr {
