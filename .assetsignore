@@ -1,0 +1,16 @@
+.git
+.gitignore
+.gitattributes
+.assetsignore
+.DS_Store
+.dev.vars
+.wrangler
+src
+node_modules
+wrangler.jsonc
+backup
+*.af
+*.af~lock~
+CNAME
+LICENSE
+README.md

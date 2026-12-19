@@ -1,0 +1,15 @@
+{
+  "name": "hotgato-speedreader",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "vars": {
+    // Exact frontend hostnames siteverify may return. TURNSTILE_SECRET is set via `wrangler secret put`.
+    "TURNSTILE_HOSTNAMES": "hotgato.com,www.hotgato.com"
+  }
+}
