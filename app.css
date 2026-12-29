@@ -5,11 +5,11 @@
 
 :root, :root[data-theme="dark"] {
   --bg: #2a2522; --panel: #352e2a; --well: #1f1b19; --text: #f5efe8; --muted: #c2b6ac;
-  --line: #544840; --link: #f78f4c; --fill: #784528; color-scheme: dark;
+  --line: #544840; --link: #f78f4c; --fill: #784528; --accent: hsl(24 100% 60%); color-scheme: dark;
 }
 :root[data-theme="light"] {
   --bg: #fbf6ef; --panel: #fff; --well: #fff; --text: #352e2a; --muted: #6d6058;
-  --line: #dfcfbe; --link: #9a430d; --fill: #fbdea3; color-scheme: light;
+  --line: #dfcfbe; --link: #9a430d; --fill: #fbdea3; --accent: hsl(24 100% 35%); color-scheme: light;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,6 +51,8 @@ button, select { cursor: pointer; }
 .onlyfull, #fullscreen .i-exit { display: none; }
 .word { width: 100%; height: 320px; display: flex; align-items: center; justify-content: center; align-content: center; flex-wrap: wrap; text-align: center; padding: 0 24px; line-height: 1.3; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 48px; }
 .word b { font-weight: 800; }
+/* Color slider: from the theme's plain text color to full orange. Bionic colors only the leading letters. */
+.word:not(.body-Bionic), .word.body-Bionic b { color: color-mix(in srgb, var(--accent) var(--tint, 0%), var(--text)); }
 
 .body-Dyslexia { font-family: 'OpenDyslexic', 'Comic Sans MS', 'Comic Sans', Verdana, sans-serif; }
 .body-Bionic { font-family: 'Open Sans', 'Segoe UI', Helvetica, Arial, sans-serif; }
@@ -74,7 +76,7 @@ input[type="range"] { accent-color: #f78f4c; cursor: pointer; }
 .bar span, .bar strong { position: relative; }
 .bar .sn { display: none; }
 .over { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.fontrow { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.fontrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 select { height: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); padding: 0 12px; flex: 1; min-width: 0; }
 select option { background: var(--panel); color: var(--text); }
 

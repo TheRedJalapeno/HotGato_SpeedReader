@@ -446,9 +446,25 @@
     if (id === 'fontSize') output.style.fontSize = `${value}px`;
   }
 
+  // Color strength is remembered separately: Bionic's leading letters start at
+  // full color, while coloring whole words starts off.
+  const colorInput = $('colorSaturation');
+  const colorKey = () => (fontSelect.value === 'Bionic' ? 'colorBionic' : 'colorText');
+
+  function paintColor() {
+    const bar = colorInput.parentElement;
+    bar.querySelector('.barfill').style.width = `${colorInput.value}%`;
+    bar.querySelector('strong').textContent = `${colorInput.value}%`;
+    output.style.setProperty('--tint', `${colorInput.value}%`);
+  }
+
+  colorInput.addEventListener('input', () => { store.set(colorKey(), colorInput.value); paintColor(); });
+
   function applyFont() {
     output.className = `word body-${fontSelect.value}`;
     follow.className = `card textbox body-${fontSelect.value}`;
+    colorInput.value = store.get(colorKey()) || (fontSelect.value === 'Bionic' ? 100 : 0);
+    paintColor();
     drawWord();
   }
 
