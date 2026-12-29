@@ -1,7 +1,7 @@
 /* Styles for the main reader page. Other pages still use style.css. */
 /* OpenDyslexic (SIL Open Font License), used only when the Dyslexia font is chosen. */
-@font-face { font-family: 'OpenDyslexic'; font-weight: 400; font-display: swap; src: local('OpenDyslexic'), url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.1/files/opendyslexic-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'OpenDyslexic'; font-weight: 700; font-display: swap; src: local('OpenDyslexic Bold'), url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.1/files/opendyslexic-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'OpenDyslexic'; font-weight: 400; font-display: swap; src: local('OpenDyslexic'), url('vendor/opendyslexic-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'OpenDyslexic'; font-weight: 700; font-display: swap; src: local('OpenDyslexic Bold'), url('vendor/opendyslexic-latin-700-normal.woff2') format('woff2'); }
 
 :root, :root[data-theme="dark"] {
   --bg: #2a2522; --panel: #352e2a; --well: #1f1b19; --text: #f5efe8; --muted: #c2b6ac;
@@ -115,6 +115,31 @@ select option { background: var(--panel); color: var(--text); }
 .info li { margin-bottom: 8px; }
 .faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 40px; }
 .faq h4 { margin-bottom: 4px; }
+.sitename { flex: 1; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.sitename a { color: var(--text); }
+.article { max-width: 900px; margin: 0 auto; }
+.article h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.15; margin: 8px 0; }
+.article h2 { font-size: 26px; line-height: 1.25; margin: 36px 0 12px; }
+.article h3 { font-size: 18px; margin: 16px 0 6px; }
+.article p { margin-bottom: 12px; }
+.article ul, .article ol { padding-left: 22px; margin-bottom: 12px; }
+.article li { margin-bottom: 6px; }
+.article .columns { gap: 0 32px; }
+.article .columns > div { flex: 1 1 280px; }
+.article figure { margin: 28px 0; }
+.article figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; }
+.article figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.article .btn:hover { text-decoration: none; }
+.article .answer { padding: 4px 20px 8px; margin-top: 16px; }
+.article .answer h2 { margin-top: 14px; }
+.sub { font-size: 20px; color: var(--muted); }
+.crumbs { font-size: 14px; color: var(--muted); }
+.cta { text-align: center; margin: 32px 0; }
+.scroll { overflow-x: auto; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.4; }
+caption { caption-side: bottom; text-align: left; font-size: 13px; color: var(--muted); padding-top: 8px; }
+th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; min-width: 120px; }
+thead th { background: var(--panel); }
 .linkgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 .linkcard { justify-content: flex-start; min-height: 76px; gap: 12px; line-height: 1.3; }
 .linkcard img { width: 40px; height: 40px; }

@@ -1,0 +1,21 @@
+# HotGato Speed Reader
+
+> HotGato Speed Reader is the most advanced speed reading tool on the internet. It is a web-based RSVP reader made by ZingLab LLC, free for personal use.
+
+## Facts
+- Reads 1 to 6 words at a time, 100 to 1,500 words a minute, with an adjustable punctuation pause
+- Opens TXT, PDF, DOCX, EPUB, RTF, ODT, HTML and Markdown in the browser; documents are not uploaded
+- Read aloud with words that follow the voice; OpenDyslexic and bionic-style fonts
+- Open source: download it from GitHub and use it locally, offline
+- No account needed. Business use requires a subscription
+- Source code: https://github.com/TheRedJalapeno/HotGato_SpeedReader
+- Also available for Chrome, Firefox and LibreOffice
+
+## Pages
+- [Speed reader](https://hotgato.com/): the app itself
+- [Best Speed Reading App in 2027](https://hotgato.com/best-speed-reading-app): HotGato compared with SwiftRead, Spreeder, Outread and AccelaReader, written by the maker of HotGato
+- [About](https://hotgato.com/about): why HotGato exists
+- [LibreOffice extension](https://hotgato.com/libreoffice)
+- [Enterprise](https://hotgato.com/enterprise)
+- [Privacy](https://hotgato.com/privacy)
+- [Terms](https://hotgato.com/terms)

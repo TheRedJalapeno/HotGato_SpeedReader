@@ -1,23 +1,23 @@
 // readers.js - turn an uploaded document into plain text, entirely in the browser.
-// Nothing here uploads anything. Parsing libraries are fetched from a CDN on first use.
+// Nothing here uploads anything. Parsing libraries are in vendor/ and load on first use, so uploads work offline.
 //
 // Uploaded HTML/XML is only ever parsed with DOMParser, which does not run scripts
 // or load images. Never assign a document's contents to innerHTML.
 
-const CDN = 'https://cdnjs.cloudflare.com/ajax/libs';
+const VENDOR = 'vendor';
 
 function loadScript(url) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = url;
     script.onload = resolve;
-    script.onerror = () => { script.remove(); reject(new Error('Could not load the file reader. Check your connection.')); };
+    script.onerror = () => { script.remove(); reject(new Error('Could not load the file reader.')); };
     document.head.appendChild(script);
   });
 }
 
 async function openZip(file) {
-  if (typeof JSZip === 'undefined') await loadScript(`${CDN}/jszip/3.10.1/jszip.min.js`);
+  if (typeof JSZip === 'undefined') await loadScript(`${VENDOR}/jszip.min.js`);
   return JSZip.loadAsync(await file.arrayBuffer());
 }
 
@@ -27,8 +27,8 @@ function readTextFile(file) {
 
 async function readPDFFile(file) {
   if (typeof pdfjsLib === 'undefined') {
-    await loadScript(`${CDN}/pdf.js/3.11.174/pdf.min.js`);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = `${CDN}/pdf.js/3.11.174/pdf.worker.min.js`;
+    await loadScript(`${VENDOR}/pdf.min.js`);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = `${VENDOR}/pdf.worker.min.js`;
   }
   // isEvalSupported: false closes a known hole where a crafted PDF could run code (CVE-2024-4367).
   const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
@@ -42,7 +42,7 @@ async function readPDFFile(file) {
 }
 
 async function readDocxFile(file) {
-  if (typeof mammoth === 'undefined') await loadScript(`${CDN}/mammoth/1.6.0/mammoth.browser.min.js`);
+  if (typeof mammoth === 'undefined') await loadScript(`${VENDOR}/mammoth.browser.min.js`);
   const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
   return result.value;
 }
