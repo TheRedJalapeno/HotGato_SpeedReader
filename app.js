@@ -243,10 +243,24 @@
   const speech = {
     token: 0, delay: null, guess: null, utterance: null,
     boundaries: null, // does this voice report word positions? unknown until it speaks
-    correction: Number(store.get('voiceCorrection')) || 1 // measured speed / expected speed
+    correction: Number(store.get('voiceCorrection')) || 1, // measured speed / expected speed
+    gap: Number(store.get('voiceGap')) || (FIREFOX_MAC ? 1.1 : 0.5) // seconds of silence around each utterance
   };
 
-  const voiceLimits = () => [VOICE_CURVE[0][1], VOICE_CURVE.at(-1)[1]].map((w) => Math.round(w * speech.correction / 10) * 10);
+  // Longer utterances at higher speeds, so the gaps between them cost less.
+  const utteranceWords = () => Math.min(120, Math.max(30, Math.round(wpm() / 6)));
+
+  // How fast the voice must talk so that, gaps included, the text goes by at the chosen speed.
+  function talkingSpeed(count, target) {
+    const seconds = count * 60 / target;
+    return count * 60 / Math.max(seconds / 2, seconds - speech.gap);
+  }
+
+  // Slowest and fastest overall pace this voice can manage, gaps included.
+  // (The slowest speeds use short utterances and the fastest long ones; see utteranceWords.)
+  const voiceLimits = () => [[VOICE_CURVE[0][1], 40], [VOICE_CURVE.at(-1)[1], 140]].map(([talking, count]) => {
+    return Math.round(count * 60 / (count * 60 / (talking * speech.correction) + speech.gap) / 10) * 10;
+  });
 
   function noteVoiceLimits() {
     const [low, high] = voiceLimits();
@@ -268,13 +282,14 @@
   }
 
   // Each new utterance starts with a short silence (about 0.7s in Firefox), so speak
-  // several sentences at once: up to the next paragraph break after 30 words or so.
+  // several sentences at once, ending at a paragraph break where there is one.
   function utteranceEnd(from) {
+    const least = utteranceWords();
     let end = from;
-    while (end < words.length && end - from < 90) {
+    while (end < words.length && end - from < least * 3) {
       const last = end++;
       const count = end - from;
-      if (endsSentence(last) && (count >= 60 || (words[last].br && count >= 30))) break;
+      if (endsSentence(last) && (count >= least * 2 || (words[last].br && count >= least))) break;
     }
     return end;
   }
@@ -291,7 +306,7 @@
     list.reduce((at, t) => { starts.push(at); return at + t.length + 1; }, 0);
     const text = list.join(' ');
     const target = wpm();
-    const rate = onCurve(target / speech.correction, 1, 0);
+    const rate = onCurve(talkingSpeed(list.length, target) / speech.correction, 1, 0);
 
     const wordAt = (charIndex) => {
       let k = 0;
@@ -343,16 +358,20 @@
       };
       // Compare how fast the voice really spoke with what was expected, and adjust.
       const learnPace = () => {
-        let measured = 0;
+        const seconds = (performance.now() - asked) / 1000;
+        const remember = (old, value) => 0.4 * old + 0.6 * value;
+        let talking = 0; // words a minute while actually talking
         if (first && latest.word - first.word >= 8 && latest.time - first.time > 1500) {
-          measured = (latest.word - first.word) / ((latest.time - first.time) / 60000);
+          talking = (latest.word - first.word) / ((latest.time - first.time) / 60000);
+          const gap = seconds - list.length * 60 / talking;
+          speech.gap = Math.min(3, Math.max(0, remember(speech.gap, gap)));
+          store.set('voiceGap', speech.gap.toFixed(3));
         } else if (!first && list.length >= 8) {
           speech.boundaries = false;
-          measured = list.length / ((performance.now() - began) / 60000);
+          talking = list.length * 60 / Math.max(1, seconds - speech.gap);
         }
-        if (!measured) return;
-        const ratio = measured / onCurve(rate, 0, 1);
-        speech.correction = Math.min(3, Math.max(0.33, 0.4 * speech.correction + 0.6 * ratio));
+        if (!talking) return;
+        speech.correction = Math.min(3, Math.max(0.33, remember(speech.correction, talking / onCurve(rate, 0, 1))));
         store.set('voiceCorrection', speech.correction.toFixed(3));
       };
       const next = () => {
