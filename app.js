@@ -33,7 +33,8 @@
   let words = [];        // [{ t: text, br: true at the end of a line }]
   let pos = 0;           // first word on screen
   let started = false;
-  let playing = false;   // silent reading
+  let playing = false;   // words are advancing
+  let voice = false;     // read aloud while advancing
   let timer = null;
   let followStart = -1;  // first word currently drawn in Follow view
   let followSpans = [];
@@ -44,10 +45,14 @@
 
   function tokenize(text) {
     const list = [];
-    for (const line of text.split(/\n+/)) {
-      const parts = line.trim().split(/\s+/).filter(Boolean);
-      parts.forEach((t, i) => list.push({ t, br: i === parts.length - 1 }));
-    }
+    const lines = text.replace(/\r\n?/g, '\n').split('\n').map((line) => line.trim());
+    lines.forEach((line, n) => {
+      const parts = line.split(/\s+/).filter(Boolean);
+      // A line ends a paragraph if a blank line follows, it finishes a sentence, or it
+      // is short (a heading). Otherwise it is just a wrapped line.
+      const paragraph = !lines[n + 1] || SENTENCE_END.test(line) || line.length < 50;
+      parts.forEach((t, i) => list.push({ t, br: paragraph && i === parts.length - 1 }));
+    });
     return list;
   }
 
@@ -148,8 +153,8 @@
     play.querySelector('span').textContent = playing ? 'Pause' : !started ? 'Read' : finished ? 'Read again' : 'Resume';
 
     const listen = $('readAloud');
-    listen.setAttribute('aria-pressed', String(speech.on));
-    listen.querySelector('span').textContent = !speech.on ? 'Listen' : speech.paused ? 'Resume' : 'Pause';
+    listen.setAttribute('aria-pressed', String(voice));
+    listen.querySelector('span').textContent = voice ? 'Mute' : 'Listen';
   }
 
   function render() {
@@ -179,78 +184,141 @@
     }, (end - pos + extra) * 60000 / wpm());
   }
 
+  // Start moving from the current word, with the voice or on a timer.
+  function go() {
+    clearTimeout(timer);
+    haltVoice();
+    if (!playing) return;
+    if (voice) speak(pos);
+    else schedule();
+  }
+
   function play() {
     if (!words.length) return;
-    stopSpeech();
     if (started && chunkEnd(pos) >= words.length) pos = 0;
+    $('status').textContent = '';
     playing = true;
     show(pos);
-    schedule();
+    go();
   }
 
   function pause() {
-    clearTimeout(timer); // cancel the pending word, or it would still appear
     playing = false;
+    go(); // cancels the pending word and the voice
+    drawStatus();
+  }
+
+  function finish() {
+    playing = false;
+    clearTimeout(timer);
     drawStatus();
   }
 
   // ---------------------------------------------------------------------------
-  // Listening (Web Speech API), one sentence at a time
+  // Read aloud (Web Speech API), one sentence at a time.
+  // The words on screen follow the voice, using its "word boundary" events.
+  // Some voices send none, so for those the position is estimated from timing.
   // ---------------------------------------------------------------------------
 
-  const speech = { on: false, paused: false, token: 0, timer: null, utterance: null };
+  const speech = { token: 0, delay: null, guess: null, utterance: null, charsPerSecond: 14 };
 
   function haltVoice() {
     speech.token++; // ignore callbacks from anything already queued
-    clearTimeout(speech.timer);
+    clearTimeout(speech.delay);
+    clearInterval(speech.guess);
     if (synth) synth.cancel();
   }
 
-  function stopSpeech() {
-    haltVoice();
-    speech.on = false;
-    speech.paused = false;
+  // Voices installed on the device report word positions; most online voices do not.
+  function pickVoice() {
+    const english = synth.getVoices().filter((v) => v.localService && v.lang.startsWith('en'));
+    return english.find((v) => v.default) || english.find((v) => v.lang === 'en-US') || english[0] || null;
   }
 
   function speak(from) {
+    const busy = synth.speaking || synth.pending;
     haltVoice();
     const token = speech.token;
-    // A short delay lets cancel() finish; some browsers drop the next utterance otherwise.
-    speech.timer = setTimeout(() => {
-      let end = from;
-      while (end < words.length - 1 && !endsSentence(end) && end - from < 60) end++;
-      end++;
-      const list = words.slice(from, end).map((w) => w.t);
-      const u = new SpeechSynthesisUtterance(list.join(' '));
-      u.rate = Math.min(10, Math.max(0.1, wpm() / 150));
-      u.lang = 'en-US';
+
+    let end = from;
+    while (end < words.length - 1 && !endsSentence(end) && end - from < 60) end++;
+    end++;
+    const list = words.slice(from, end).map((w) => w.t);
+    const starts = []; // where each word begins within the spoken text
+    list.reduce((at, t) => { starts.push(at); return at + t.length + 1; }, 0);
+    const text = list.join(' ');
+    const rate = Math.min(10, Math.max(0.1, wpm() / 150));
+
+    // Move the screen to whichever word is at this character of the sentence.
+    const moveTo = (charIndex) => {
+      let k = 0;
+      while (k + 1 < starts.length && starts[k + 1] <= charIndex) k++;
+      const size = setting('chunkSize');
+      const first = from + Math.floor(k / size) * size;
+      if (first !== pos) show(first);
+    };
+
+    const start = () => {
+      const u = new SpeechSynthesisUtterance(text);
+      const chosen = pickVoice();
+      if (chosen) u.voice = chosen;
+      u.lang = chosen ? chosen.lang : 'en-US';
+      u.rate = rate;
+      let began = 0;
+      let heardBoundary = false;
+
+      u.onstart = () => {
+        if (token !== speech.token) return;
+        began = performance.now();
+        speech.guess = setInterval(() => {
+          const seconds = (performance.now() - began) / 1000;
+          if (!heardBoundary && seconds > 0.3) moveTo(seconds * speech.charsPerSecond * rate);
+        }, 80);
+      };
+      u.onboundary = (e) => {
+        if (token !== speech.token || (e.name && e.name !== 'word')) return;
+        heardBoundary = true;
+        moveTo(e.charIndex);
+      };
+      const unavailable = (reason) => {
+        console.warn('Read aloud failed:', reason);
+        voice = false;
+        pause();
+        $('status').textContent = 'Read aloud is not available in this browser right now. Press Read to continue without sound.';
+      };
       const next = () => {
         if (token !== speech.token) return;
-        if (end >= words.length) { stopSpeech(); drawStatus(); return; }
-        const extra = SPECIAL.test(u.text) ? setting('pauseSpeedSelector') * 60000 / wpm() : 0;
-        speech.timer = setTimeout(() => speak(end), extra);
+        // Finished without ever starting: nothing was spoken, so don't race on through the text.
+        if (!began) { unavailable('no speech engine'); return; }
+        clearInterval(speech.guess);
+        const seconds = (performance.now() - began) / 1000;
+        if (began && seconds > 1) speech.charsPerSecond = text.length / seconds / rate; // learn this voice's pace
+        if (end >= words.length) { moveTo(text.length); finish(); return; } // land on the last word
+        const extra = SPECIAL.test(text) ? setting('pauseSpeedSelector') * 60000 / wpm() : 0;
+        speech.delay = setTimeout(() => speak(end), extra);
       };
       u.onend = next;
-      u.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') next(); };
+      u.onerror = (e) => {
+        if (token !== speech.token || e.error === 'interrupted' || e.error === 'canceled') return;
+        unavailable(e.error);
+      };
       speech.utterance = u; // keep a reference, or Chrome may drop its events
-      show(from);
       synth.speak(u);
-    }, 60);
+    };
+
+    show(from);
+    // After cancelling, some browsers need a moment. Otherwise start at once, which
+    // iPhones require for the first utterance to follow the tap.
+    if (busy) speech.delay = setTimeout(start, 60);
+    else start();
   }
 
   function toggleListen() {
     if (!synth) { $('status').textContent = 'Sorry, your browser does not support text-to-speech.'; return; }
     if (!words.length) return;
-    if (speech.on && !speech.paused) {
-      haltVoice();
-      speech.paused = true;
-    } else {
-      pause();
-      if (!speech.on && started && chunkEnd(pos) >= words.length) pos = 0;
-      speech.on = true;
-      speech.paused = false;
-      speak(pos);
-    }
+    voice = !voice;
+    if (playing) go();          // switch between voice and timer in place
+    else if (voice) play();
     drawStatus();
   }
 
@@ -261,13 +329,13 @@
   function jump(i) {
     if (!words.length) return;
     show(Math.max(0, Math.min(words.length - 1, i)));
-    if (playing) schedule();
-    else if (speech.on && !speech.paused) speak(pos);
+    if (playing) go();
   }
 
   function reset() {
     clearTimeout(timer);
-    stopSpeech();
+    haltVoice();
+    voice = false;
     playing = false;
     started = false;
     pos = 0;
@@ -290,6 +358,7 @@
 
   function applyFont() {
     output.className = `word body-${fontSelect.value}`;
+    follow.className = `card textbox body-${fontSelect.value}`;
     drawWord();
   }
 
@@ -304,9 +373,9 @@
       if (id === 'chunkSize') { drawWord(); drawFollow(); }
       drawStatus();
       // The voice cannot change speed mid-sentence, so restart it from here.
-      if (id === 'speedSelector' && speech.on && !speech.paused) {
+      if (id === 'speedSelector' && voice && playing) {
         clearTimeout(restartVoice);
-        restartVoice = setTimeout(() => speech.on && !speech.paused && speak(pos), 250);
+        restartVoice = setTimeout(go, 250);
       }
     });
   }
@@ -328,7 +397,7 @@
   follow.addEventListener('click', (e) => { if (e.target.dataset.i) jump(Number(e.target.dataset.i)); });
 
   function showTab(edit) {
-    if (edit) { pause(); if (speech.on) { haltVoice(); speech.paused = true; drawStatus(); } }
+    if (edit) pause();
     textInput.hidden = !edit;
     follow.hidden = edit;
     $('editTab').setAttribute('aria-pressed', String(edit));
@@ -363,7 +432,7 @@
     status.textContent = `Reading ${file.name}...`;
     try {
       const text = await readers[extension](file);
-      if (!text || !text.trim()) { status.textContent = `No readable text was found in ${file.name}.`; return; }
+      if (!text || !text.trim()) { status.textContent = `No readable text was found in ${file.name}. Scanned pages are pictures and can't be read.`; return; }
       setText(text);
       showTab(false);
       status.textContent = `Loaded ${file.name}.`;
@@ -417,5 +486,6 @@
     });
   }
 
+  if (synth) synth.getVoices(); // some browsers load the voice list only after it is first asked for
   window.addEventListener('pagehide', () => { if (synth) synth.cancel(); });
 })();

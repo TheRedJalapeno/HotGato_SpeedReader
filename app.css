@@ -1,5 +1,7 @@
 /* Styles for the main reader page. Other pages still use style.css. */
-@import url('https://fonts.cdnfonts.com/css/opendyslexic');
+/* OpenDyslexic (SIL Open Font License), used only when the Dyslexia font is chosen. */
+@font-face { font-family: 'OpenDyslexic'; font-weight: 400; font-display: swap; src: local('OpenDyslexic'), url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.1/files/opendyslexic-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'OpenDyslexic'; font-weight: 700; font-display: swap; src: local('OpenDyslexic Bold'), url('https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.3.1/files/opendyslexic-latin-700-normal.woff2') format('woff2'); }
 
 :root, :root[data-theme="dark"] {
   --bg: #2a2522; --panel: #352e2a; --well: #1f1b19; --text: #f5efe8; --muted: #c2b6ac;
@@ -50,11 +52,11 @@ button, select { cursor: pointer; }
 .word { width: 100%; height: 320px; display: flex; align-items: center; justify-content: center; align-content: center; flex-wrap: wrap; text-align: center; padding: 0 24px; line-height: 1.3; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 48px; }
 .word b { font-weight: 800; }
 
-.body-Dyslexia { font-family: 'OpenDyslexic', 'Comic Sans MS', cursive; }
-.body-Bionic { font-family: 'Open-sans', sans-serif; }
-.body-sans-serif { font-family: sans-serif; }
-.body-serif { font-family: serif; }
-.body-monospace { font-family: monospace; }
+.body-Dyslexia { font-family: 'OpenDyslexic', 'Comic Sans MS', 'Comic Sans', Verdana, sans-serif; }
+.body-Bionic { font-family: 'Open Sans', 'Segoe UI', Helvetica, Arial, sans-serif; }
+.body-sans-serif { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+.body-serif { font-family: Georgia, 'Times New Roman', Times, serif; }
+.body-monospace { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; }
 
 input[type="range"] { accent-color: #f78f4c; cursor: pointer; }
 .scrub { display: block; width: 100%; height: 28px; -webkit-appearance: none; appearance: none; background: linear-gradient(#f78f4c, #f78f4c) left center / var(--p, 0%) 8px no-repeat, linear-gradient(var(--line), var(--line)) center / 100% 8px no-repeat; }
