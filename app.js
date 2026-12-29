@@ -135,7 +135,9 @@
   function timeLeft(from) {
     let units = words.length - from;
     for (let i = from; i < words.length; i++) if (SPECIAL.test(words[i].t)) units += setting('pauseSpeedSelector') / setting('chunkSize');
-    const secs = Math.ceil(units / wpm() * 60);
+    const [low, high] = voiceLimits();
+    const pace = voice ? Math.min(high, Math.max(low, wpm())) : wpm();
+    const secs = Math.ceil(units / pace * 60);
     return secs >= 60 ? `${Math.floor(secs / 60)} min ${secs % 60} sec left` : `${secs} sec left`;
   }
 
@@ -196,8 +198,8 @@
   function play() {
     if (!words.length) return;
     if (started && chunkEnd(pos) >= words.length) pos = 0;
-    $('status').textContent = '';
     playing = true;
+    noteVoiceLimits();
     show(pos);
     go();
   }
@@ -220,7 +222,37 @@
   // Some voices send none, so for those the position is estimated from timing.
   // ---------------------------------------------------------------------------
 
-  const speech = { token: 0, delay: null, guess: null, utterance: null, charsPerSecond: 14 };
+  // How many words a minute a voice speaks at each Web Speech "rate". The scale is
+  // far from linear and differs between engines. Firefox on Mac was measured (rate 2
+  // is over 800 wpm there); others start from a guess and are corrected as they speak.
+  const FIREFOX_MAC = /Firefox/.test(navigator.userAgent) && /Mac/.test(navigator.userAgent);
+  const VOICE_CURVE = FIREFOX_MAC
+    ? [[0.1, 118], [0.3, 144], [0.8, 183], [1, 202], [1.2, 322], [1.4, 429], [1.6, 572], [1.8, 723], [2, 833]]
+    : [[0.5, 95], [1, 185], [2, 370], [4, 740], [5, 925]];
+
+  // Read one column of the curve from the other: 0 is rate, 1 is words a minute.
+  function onCurve(value, from, to) {
+    let i = 1;
+    while (i < VOICE_CURVE.length - 1 && value > VOICE_CURVE[i][from]) i++;
+    const a = VOICE_CURVE[i - 1];
+    const b = VOICE_CURVE[i];
+    const part = Math.min(1, Math.max(0, (value - a[from]) / (b[from] - a[from])));
+    return a[to] + part * (b[to] - a[to]);
+  }
+
+  const speech = {
+    token: 0, delay: null, guess: null, utterance: null,
+    boundaries: null, // does this voice report word positions? unknown until it speaks
+    correction: Number(store.get('voiceCorrection')) || 1 // measured speed / expected speed
+  };
+
+  const voiceLimits = () => [VOICE_CURVE[0][1], VOICE_CURVE.at(-1)[1]].map((w) => Math.round(w * speech.correction / 10) * 10);
+
+  function noteVoiceLimits() {
+    const [low, high] = voiceLimits();
+    const outside = voice && (wpm() < low || wpm() > high);
+    $('status').textContent = outside ? `This voice speaks about ${low} to ${high} words a minute, so it can't match ${wpm()}.` : '';
+  }
 
   function haltVoice() {
     speech.token++; // ignore callbacks from anything already queued
@@ -235,26 +267,41 @@
     return english.find((v) => v.default) || english.find((v) => v.lang === 'en-US') || english[0] || null;
   }
 
+  // Each new utterance starts with a short silence (about 0.7s in Firefox), so speak
+  // several sentences at once: up to the next paragraph break after 30 words or so.
+  function utteranceEnd(from) {
+    let end = from;
+    while (end < words.length && end - from < 90) {
+      const last = end++;
+      const count = end - from;
+      if (endsSentence(last) && (count >= 60 || (words[last].br && count >= 30))) break;
+    }
+    return end;
+  }
+
   function speak(from) {
     const busy = synth.speaking || synth.pending;
     haltVoice();
     const token = speech.token;
 
-    let end = from;
-    while (end < words.length - 1 && !endsSentence(end) && end - from < 60) end++;
-    end++;
-    const list = words.slice(from, end).map((w) => w.t);
+    const end = utteranceEnd(from);
+    // A heading or line without punctuation gets a full stop, so the voice pauses there.
+    const list = words.slice(from, end).map((w) => (w.br && !/[.!?,;:\u2014-]["'\u201d\u2019)\]]*$/.test(w.t) ? `${w.t}.` : w.t));
     const starts = []; // where each word begins within the spoken text
     list.reduce((at, t) => { starts.push(at); return at + t.length + 1; }, 0);
     const text = list.join(' ');
-    const rate = Math.min(10, Math.max(0.1, wpm() / 150));
+    const target = wpm();
+    const rate = onCurve(target / speech.correction, 1, 0);
 
-    // Move the screen to whichever word is at this character of the sentence.
-    const moveTo = (charIndex) => {
+    const wordAt = (charIndex) => {
       let k = 0;
       while (k + 1 < starts.length && starts[k + 1] <= charIndex) k++;
-      const size = setting('chunkSize');
-      const first = from + Math.floor(k / size) * size;
+      return k;
+    };
+    // Put the chunk holding the k-th spoken word on screen.
+    const moveTo = (k) => {
+      let first = from;
+      while (chunkEnd(first) <= from + k && chunkEnd(first) < end) first = chunkEnd(first);
       if (first !== pos) show(first);
     };
 
@@ -264,21 +311,29 @@
       if (chosen) u.voice = chosen;
       u.lang = chosen ? chosen.lang : 'en-US';
       u.rate = rate;
+      const asked = performance.now();
       let began = 0;
-      let heardBoundary = false;
+      let first = null; // first and latest word reported, with the time
+      let latest = null;
 
       u.onstart = () => {
         if (token !== speech.token) return;
         began = performance.now();
+        if (speech.boundaries) return; // the voice will tell us where it is
+        // Otherwise estimate from the time. Wait longer until we know the voice is silent about it.
+        const wait = speech.boundaries === false ? 0.5 : 3;
         speech.guess = setInterval(() => {
           const seconds = (performance.now() - began) / 1000;
-          if (!heardBoundary && seconds > 0.3) moveTo(seconds * speech.charsPerSecond * rate);
+          if (!first && seconds > wait) moveTo(Math.min(list.length - 1, Math.floor(seconds * onCurve(rate, 0, 1) * speech.correction / 60)));
         }, 80);
       };
       u.onboundary = (e) => {
         if (token !== speech.token || (e.name && e.name !== 'word')) return;
-        heardBoundary = true;
-        moveTo(e.charIndex);
+        speech.boundaries = true;
+        clearInterval(speech.guess);
+        latest = { word: wordAt(e.charIndex), time: performance.now() };
+        first = first || latest;
+        moveTo(latest.word);
       };
       const unavailable = (reason) => {
         console.warn('Read aloud failed:', reason);
@@ -286,16 +341,31 @@
         pause();
         $('status').textContent = 'Read aloud is not available in this browser right now. Press Read to continue without sound.';
       };
+      // Compare how fast the voice really spoke with what was expected, and adjust.
+      const learnPace = () => {
+        let measured = 0;
+        if (first && latest.word - first.word >= 8 && latest.time - first.time > 1500) {
+          measured = (latest.word - first.word) / ((latest.time - first.time) / 60000);
+        } else if (!first && list.length >= 8) {
+          speech.boundaries = false;
+          measured = list.length / ((performance.now() - began) / 60000);
+        }
+        if (!measured) return;
+        const ratio = measured / onCurve(rate, 0, 1);
+        speech.correction = Math.min(3, Math.max(0.33, 0.4 * speech.correction + 0.6 * ratio));
+        store.set('voiceCorrection', speech.correction.toFixed(3));
+      };
       const next = () => {
         if (token !== speech.token) return;
         // Finished without ever starting: nothing was spoken, so don't race on through the text.
         if (!began) { unavailable('no speech engine'); return; }
         clearInterval(speech.guess);
-        const seconds = (performance.now() - began) / 1000;
-        if (began && seconds > 1) speech.charsPerSecond = text.length / seconds / rate; // learn this voice's pace
-        if (end >= words.length) { moveTo(text.length); finish(); return; } // land on the last word
-        const extra = SPECIAL.test(text) ? setting('pauseSpeedSelector') * 60000 / wpm() : 0;
-        speech.delay = setTimeout(() => speak(end), extra);
+        learnPace();
+        if (end >= words.length) { moveTo(list.length - 1); finish(); return; } // land on the last word
+        // The punctuation pause, less the silence the next utterance starts with anyway.
+        const silence = (first ? first.time : began) - asked;
+        const extra = SPECIAL.test(list.at(-1)) ? setting('pauseSpeedSelector') * 60000 / target - silence : 0;
+        speech.delay = setTimeout(() => speak(end), Math.max(0, extra));
       };
       u.onend = next;
       u.onerror = (e) => {
@@ -319,6 +389,7 @@
     voice = !voice;
     if (playing) go();          // switch between voice and timer in place
     else if (voice) play();
+    noteVoiceLimits();
     drawStatus();
   }
 
@@ -372,6 +443,7 @@
       paintSlider(id);
       if (id === 'chunkSize') { drawWord(); drawFollow(); }
       drawStatus();
+      if (id === 'speedSelector') noteVoiceLimits();
       // The voice cannot change speed mid-sentence, so restart it from here.
       if (id === 'speedSelector' && voice && playing) {
         clearTimeout(restartVoice);
