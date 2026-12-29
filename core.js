@@ -174,6 +174,22 @@ fontFamilySelector.addEventListener('change', function() {
       startReading(); // Call startReading which now handles both starting and resuming
     }
   });
+
+  // Reset button: stop the reader and go back to the start.
+  // (tts.js separately resets Listen mode on the same button.)
+  const resetButton = document.getElementById('reset');
+  if (resetButton) {
+    const initialButton = startPauseButton.innerHTML;
+    const initialOutput = textOutput.innerHTML;
+    resetButton.addEventListener('click', function() {
+      clearTimeout(reading); // Cancel the pending next chunk
+      isReading = false;
+      isPaused = false;
+      currentChunkIndex = 0;
+      startPauseButton.innerHTML = initialButton;
+      textOutput.innerHTML = initialOutput;
+    });
+  }
 }
 
 // Load default text file on page load
@@ -671,7 +687,7 @@ function startReading() {
     }
 
     if (isReading) {
-      setTimeout(nextChunk, delay);
+      reading = setTimeout(nextChunk, delay);
     }
 
     //console.log("Current chunk:", chunk);

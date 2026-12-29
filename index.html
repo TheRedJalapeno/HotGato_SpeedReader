@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
@@ -10,18 +10,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16x16.png">
   <link rel="manifest" href="assets/site.webmanifest">
-  <script src="core.js" defer></script>
-  <script src="tts.js" defer></script>
-  <script src="darkmode.js" defer></script>
-  <link rel="stylesheet" href="style.css">
   <meta name="title" content="HotGato Speed Reader">
-  <meta seom="description"
+  <meta name="description"
     content="HotGato Speed Reader is the most advanced speed reading tool on the internet. It allows you to read text at adjustable speeds, with automatic punctuation pauses, customizable font styles, and document uploads.">
   <meta name="keywords" content="speed reading, text reader, adjustable speed, font size, font style, web-based reader">
   <meta name="author" content="ZingLab LLC">
   <meta name="robots" content="index, follow">
   <meta name="googlebot" content="index, follow">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta property="og:title" content="HotGato Speed Reader">
   <meta property="og:description"
     content="HotGato Speed Reader is the most advanced speed reading tool on the internet. It allows you to read text at adjustable speeds, with automatic punctuation pauses, customizable font styles, and document uploads.">
@@ -33,198 +28,169 @@
   <meta property="twitter:description"
     content="HotGato Speed Reader is the most advanced speed reading tool on the internet. It allows you to read text at adjustable speeds, with automatic punctuation pauses, customizable font styles, and document uploads.">
   <meta property="twitter:image" content="https://hotgato.com/hotgato_400.jpg">
+  <script>
+    // Set the theme before the page paints, so it never flashes the wrong one.
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('theme'); } catch (e) {}
+      if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="app.css">
+  <script src="readers.js" defer></script>
+  <script src="app.js" defer></script>
 </head>
 
-<body class="dark-theme">
-  <div id="lightdarktoggle" class="lightdarkselector" title="Toggle light mode and dark mode"><img
-      src="lightbulb_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" class="svghelper"></div>
-  <div class="mainContainer">
-    <nav>
-      <img class="icon" src="hotgato_400.jpg" title="Toob is a caliente kitten">
-      <h1 class="title">HotGato Speed&nbsp;Reader</h1>
-    </nav> 
-    <div class="outputBlock">
-      <div id="textOutput" class="">
-        <p id="outputText">Your text will appear here...</p>
-      </div>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <img class="logo" src="hotgato_400.jpg" alt="Toob, the HotGato kitten" title="Toob is a caliente kitten">
+      <h1>HotGato Speed&nbsp;Reader</h1>
+      <nav class="hidesm"><a href="#how">How to use</a><a href="#about">About</a><a href="#links">Links</a></nav>
+      <a class="btn hidesm donate" href="/go/donate" target="_blank">Donate</a>
+      <button type="button" class="btn icon themeToggle" aria-label="Toggle light and dark mode" title="Toggle light and dark mode"><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
     </div>
-    <div class="controls">
-      <button id="startPause" type="button">Read&nbsp;<img src="match_case_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Read" class="svg"></button>
-      <button id="readAloud" type="button">Listen&nbsp;<img src="brand_awareness_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Listen" class="svg"></button>
-      <button id="reset" type="button">Reset&nbsp;<img src="refresh_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Reset" class="svg"></button>
-    </div>
-    <div class="inputContainer">
-      <div class="inputblock">
-        <input type="range" id="speedSelector" min="100" max="1500" step="100" value="100" />
-        <label for="speedSelector">
-          Reading Speed:
-          <span id="speedValue">100</span>
-          WPM 
-          <img src="match_case_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Read" class="svghelper" title="Speed Read!">
-          <img src="brand_awareness_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Listen" class="svghelper" title="Listen Quickly!">
+  </header>
+
+  <main class="wrap main">
+    <section id="reader" aria-label="Reader">
+      <div class="stage card">
+        <div class="corner">
+          <button type="button" class="btn icon themeToggle onlyfull" aria-label="Toggle light and dark mode" title="Toggle light and dark mode"><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+          <button type="button" id="fullscreen" class="btn icon" aria-label="Full screen" title="Full screen"><svg class="i-enter" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><svg class="i-exit" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button>
+        </div>
+        <div id="textOutput" class="word">Your text will appear here...</div>
+      </div>
+      <div class="dock">
+        <div>
+          <input type="range" id="scrub" class="scrub" aria-label="Position in text" min="0" max="0" value="0">
+          <div class="meta"><span id="progress"></span><span id="timeLeft"></span></div>
+        </div>
+        <div class="transport">
+          <button type="button" id="back" class="btn" aria-label="Back 10 words"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>10</button>
+          <button type="button" id="startPause" class="btn primary"><svg class="i-play" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg><svg class="i-pause" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg><span>Read</span></button>
+          <button type="button" id="forward" class="btn" aria-label="Forward 10 words">10<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l6 6-6 6M5 6l6 6-6 6"/></svg></button>
+          <button type="button" id="readAloud" class="btn" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg><span>Listen</span></button>
+          <button type="button" id="reset" class="btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg><span>Reset</span></button>
+        </div>
+        <div class="bars">
+        <div class="bar">
+          <div class="barfill"></div>
+          <span class="ln">Speed</span><span class="sn">Speed</span><strong></strong>
+          <input type="range" class="over" id="speedSelector" aria-label="Speed" min="100" max="1500" step="50" value="300">
+        </div>
+        <div class="bar">
+          <div class="barfill"></div>
+          <span class="ln">Text size</span><span class="sn">Size</span><strong></strong>
+          <input type="range" class="over" id="fontSize" aria-label="Text size" min="10" max="80" step="1" value="48">
+        </div>
+        <div class="bar">
+          <div class="barfill"></div>
+          <span class="ln">Words at a time</span><span class="sn">Words</span><strong></strong>
+          <input type="range" class="over" id="chunkSize" aria-label="Words at a time" min="1" max="6" step="1" value="1">
+        </div>
+        <div class="bar">
+          <div class="barfill"></div>
+          <span class="ln">Punctuation pause</span><span class="sn">Pause</span><strong></strong>
+          <input type="range" class="over" id="pauseSpeedSelector" aria-label="Punctuation pause" min="1" max="10" step="0.5" value="3">
+        </div>
+        </div>
+        <label class="fontrow">Font
+          <select id="fontFamily">
+            <option value="Bionic">Bionic</option>
+            <option value="Dyslexia">Dyslexia</option>
+            <option value="sans-serif" selected>Sans-Serif</option>
+            <option value="serif">Serif</option>
+            <option value="monospace">Monospace</option>
+          </select>
         </label>
       </div>
-      <div class="inputblock">
-        <input type="range" id="pauseSpeedSelector" min="1" max="10" step=".5" value="4" />
-        <label for="pauseSpeedSelector" title="This slows down playback for any numbers or punctuation.">
-          Punctuation Pause:
-          <span id="pauseSpeedValue">4</span>
-          <img src="match_case_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Read" class="svghelper" title="Speed Read!">
-          <img src="brand_awareness_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Listen" class="svghelper" title="Listen Quickly!">
-        </label>
+    </section>
+
+    <section class="textpane" aria-label="Your text">
+      <div class="texthead">
+        <h2>Your text</h2>
+        <div class="seg">
+          <button type="button" id="followTab" aria-pressed="true">Follow</button>
+          <button type="button" id="editTab" aria-pressed="false">Edit</button>
+        </div>
+        <button type="button" id="uploadButton" class="btn">Upload</button>
+        <input type="file" id="fileInput" accept=".txt,.pdf,.docx,.epub,.rtf,.odt,.html,.htm,.md,.markdown,.log" hidden>
+        <button type="button" id="clearText" class="btn">Clear</button>
       </div>
-      <div class="inputblock">
-        <input type="range" id="fontSize" min="10" max="80" value="25" />
-        <label for="fontSize">
-          Font Size:
-          <span id="fontValue">20</span>
-          px  <img src="match_case_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Read" class="svghelper" title="Speed Read!">
-        </label>
-      </div>
-      <div class="inputblock">
-        <input type="range" id="chunkSize" min="1" max="6" value="1" />
-        <label for="chunkSize">
-          Chunk Size:
-          <span id="chunkValue">1</span>
-          Words 
-          <img src="match_case_24dp_E3E3E3_FILL0_wght400_GRAD0_opsz24.svg" alt="Read" class="svghelper" title="Speed Read!">
-        </label>
-      </div>
-      <div class="inputblock">
-        <select id="fontFamily">
-          <option value="Bionic">Bionic</option>
-          <option value="Dyslexia">Dyslexia</option>
-          <option selected value="sans-serif">Sans-Serif</option>
-          <option value="serif">Serif</option>
-          <option value="monospace">Monospace</option>
-          <!-- include other fonts -->
-        </select>
-        <label for="fontFamily">Font Family</label>
-      </div>
-      <div class="inputblock">
-        <textarea id="textInput" placeholder="Enter your text here..."></textarea>
-      </div>
-      <div class="file-upload-section">
-        <label for="fileInput">Upload a file:</label>
-        <input type="file" id="fileInput" accept=".txt,.pdf,.docx,.epub,.rtf,.odt,.html,.htm,.md,.markdown,.log" />
-        <p class="file-help-text">Supported formats: TXT, PDF, DOCX, EPUB, RTF, ODT, HTML, Markdown</p>
-        <p class="file-help-text">Documents are not sent anywhere - they are processed in your browser only.</p>
-        <p class="file-help-text">Sample text provided from my book, <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">Kolnari Prologue</a>.</p>
-      </div>
-      <br>
-      <div>
-        <button class="donate">
-          <a href="/go/donate" target="_blank" style="color:var(--light)">Donate a Five or Tenner</a>
-        </button>
-      </div>
-      <br>
-    </div>
-    <div class="inputContainer">
-      <!-- Instructions -->
-      <div>
+      <div id="follow" class="card textbox"></div>
+      <textarea id="textInput" class="card textbox" aria-label="Your text" placeholder="Enter your text here..." hidden></textarea>
+      <p id="status" role="status"></p>
+      <p class="fine">
+        Supported formats: TXT, PDF, DOCX, EPUB, RTF, ODT, HTML, Markdown.<br>
+        Documents are not sent anywhere - they are processed in your browser only.<br>
+        Sample text provided from my book, <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">Kolnari Prologue</a>.
+      </p>
+    </section>
+  </main>
+
+  <div class="wrap info">
+    <div class="columns">
+      <section id="how">
         <h3>How to use HotGato</h3>
-        <p>Bump up the font size, sit back, and relax your eyes. Do not try to read, just try to relax. Your brain will
-          pull the words in all by itself.</p>
-        <p>When getting used to this sort of reading, use one or two paragraphs, start at 300 wpm, and reread it until
-          you get the hang of it. It might take a few tries, but it will click for you and become easy. After that you
-          can start experimenting with speed, chunk size, and punctuation pauses.</p>
-        <p>Everyone has different preferences for their settings, so once you found something comfortable, add new text
-          and see what you can do!</p>
-      </div>
+        <p>Bump up the font size, sit back, and relax your eyes. Do not try to read, just try to relax. Your brain will pull the words in all by itself.</p>
+        <p>When getting used to this sort of reading, use one or two paragraphs, start at 300 wpm, and reread it until you get the hang of it. It might take a few tries, but it will click for you and become easy. After that you can start experimenting with speed, chunk size, and punctuation pauses.</p>
+        <p>Everyone has different preferences for their settings, so once you found something comfortable, add new text and see what you can do!</p>
+      </section>
+      <section id="about">
+        <h3>About HotGato</h3>
+        <ul>
+          <li><strong>Private</strong> - All file uploads stay in your browser, nothing is uploaded to the internet or anywhere else.</li>
+          <li><strong>Human</strong> - No AI summaries or slop, just your brain, faster.</li>
+          <li><strong>Secure</strong> - All code is client-side, available for offline use, and even get IT approval for use with confidential materials.</li>
+          <li><strong>Accessible</strong> - Font selector includes a "bionic reading" setting and non-fungible 'cursive' fonts for Dyslexia.</li>
+          <li><strong>Comfortable</strong> - Speed automatically slows for all numbers and special characters so you can read 3.89 and 3.98 with ease.</li>
+          <li><strong>Thoughtful</strong> - Your settings are remembered in your browser for convenience, no servers involved.</li>
+          <li><strong>Donation Supported</strong> - If you want to support me, you are invited to <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">buy one of my books</a> or <a href="/go/donate" target="_blank">donate via Stripe</a>.</li>
+        </ul>
+        <a class="btn donate" href="/go/donate" target="_blank">Donate a Five or Tenner</a>
+      </section>
     </div>
-    <div class="inputContainer">
-      <!-- About -->
-      <h3>About HotGato</h3>
-      <ul>
-        <li><strong>Private</strong> - All file uploads stay in your browser, nothing is uploaded to the internet or anywhere else.</li>
-        <li><strong>Human</strong> - No AI summaries or slop, just your brain, faster.</li>
-        <li><strong>Secure</strong> - All code is client-side, available for offline use, and even get IT
-          approval for use with confidential materials.</li>
-        <li><strong>Accessible</strong> - Font selector includes a "bionic reading" setting and non-fungible
-          'cursive' fonts for Dyslexia.</li>
-        <li><strong>Comfortable</strong> - Speed automatically slows for all numbers and special characters so you can
-          read 3.89 and 3.98 with ease.</li>
-        <li><strong>Thoughtful</strong> - Your settings are remembered in your browser for convenience, no servers involved.</li>
-        <li><strong>Donation Supported</strong> - If you want to support me, you are invited to <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">buy one of my books</a> or <a href="/go/donate" target="_blank">donate via Stripe</a>.</li>
-      </ul>
-    </div>
-    <!-- External Links -->
-    <div class="inputContainer">
+    <section id="links">
       <h3>Links</h3>
-      <div class="container">
-
-        <a class="extlinks" href="/libreoffice" target="_blank">
-          <div class="sidebyside">
-            <img class="linklogo" src="assets/libreoffice-writer-logo.svg">
-            <p>HotGato<br>for LibreOffice</p>
-          </div>
-        </a>
-
-        <a class="extlinks"
-          href="https://chromewebstore.google.com/detail/hotgato-speed-reader/ogecmlkfllamfilgdigmaifjcbmfhgib"
-          target="_blank">
-          <div class="sidebyside">
-            <img class="linklogo" src="chrome.svg">
-            <p>Chrome<br>Extension</p>
-          </div>
-        </a>
-
-        <a class="extlinks" href="https://addons.mozilla.org/en-US/firefox/addon/hotgato-speed-reader/" target="_blank">
-          <div class="sidebyside">
-            <img class="linklogo" src="firefox.svg">
-            <p>Firefox<br>Add-On</p>
-          </div>
-        </a>
-
-        <a class="extlinks" href="https://github.com/TheRedJalapeno/HotGato_SpeedReader" target="_blank">
-          <div class="sidebyside">
-            <img class="linklogo" src="github.svg">
-            <p>HotGato<br>on Github</p>
-          </div>
-        </a>
-
-        <a class="extlinks" href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">
-          <div class="sidebyside">
-            <img class="linklogo" src="auto_stories_36dp_F19E39_FILL0_wght700_GRAD200_opsz40.svg">
-            <p>Read<br>My Books</p>
-          </div>
-        </a>
+      <div class="linkgrid">
+        <a class="btn linkcard" href="/libreoffice" target="_blank"><img src="assets/libreoffice-writer-logo.svg" alt=""><span>HotGato<br>for LibreOffice</span></a>
+        <a class="btn linkcard" href="https://chromewebstore.google.com/detail/hotgato-speed-reader/ogecmlkfllamfilgdigmaifjcbmfhgib" target="_blank"><img src="chrome.svg" alt=""><span>Chrome<br>Extension</span></a>
+        <a class="btn linkcard" href="https://addons.mozilla.org/en-US/firefox/addon/hotgato-speed-reader/" target="_blank"><img src="firefox.svg" alt=""><span>Firefox<br>Add-On</span></a>
+        <a class="btn linkcard" href="https://github.com/TheRedJalapeno/HotGato_SpeedReader" target="_blank"><img class="gh" src="github.svg" alt=""><span>HotGato<br>on Github</span></a>
+        <a class="btn linkcard" href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank"><img src="auto_stories_36dp_F19E39_FILL0_wght700_GRAD200_opsz40.svg" alt=""><span>Read<br>My Books</span></a>
       </div>
-    </div>
+    </section>
   </div>
 
-  <!-- Footer -->
-  <footer id="footer" class="footer">
-        <div class="footerLinks">
-            <div class="links">
-              <h4>Personal</h4>
-                <a href="/">Home</a>
-                <a href="/about">About</a>
-                <a href="/go/donate" target="_blank">Donate via Stripe &nearr;</a>
-                <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">Support me via Amazon &nearr;</a>
-                <a href="https://www.barnesandnoble.com/s/'Robert%20Willnow'" target="_blank">Support me via Barnes &amp; Noble &nearr;</a>
-                <a href="mailto:hotgato@zinglab.com?subject=HotGato%20rocks!!!&body=Holy%20moly%20duderino%2C%20this%20cat%20cooks!">Email me</a>
-              </div>
-              <div class="links">
-                <h4>Business</h4>
-                <a href="/libreoffice">LibreOffice Licensing</a>
-                <a href="/enterprise">Enterprise Services</a>
-                <a href="/terms">Terms of Use</a>
-                <a href="/privacy">Privacy Policy</a>
-                <a href="https://billing.stripe.com/p/login/28ocNK61qd1V2dOaEE" target="_blank">Manage Business Subscription &nearr;</a>
-            </div>
-        </div>
-        <hr>
+  <footer>
+    <div class="wrap columns">
+      <div>
+        <h4>Personal</h4>
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/go/donate" target="_blank">Donate via Stripe &nearr;</a>
+        <a href="https://www.amazon.com/s?k=Robert-Willnow" target="_blank">Support me via Amazon &nearr;</a>
+        <a href="https://www.barnesandnoble.com/s/'Robert%20Willnow'" target="_blank">Support me via Barnes &amp; Noble &nearr;</a>
+        <a href="mailto:hotgato@zinglab.com?subject=HotGato%20rocks!!!&body=Holy%20moly%20duderino%2C%20this%20cat%20cooks!">Email me</a>
+      </div>
+      <div>
+        <h4>Business</h4>
+        <a href="/libreoffice">LibreOffice Licensing</a>
+        <a href="/enterprise">Enterprise Services</a>
+        <a href="/terms">Terms of Use</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="https://billing.stripe.com/p/login/28ocNK61qd1V2dOaEE" target="_blank">Manage Business Subscription &nearr;</a>
+      </div>
+    </div>
     <div class="copyright">
       <p>Copyright &copy;
-        <script>document.write(new Date().getFullYear())</script>, <a href="https://zinglab.com/?utm_source=hotgato"
-          target="_blank">ZingLab LLC</a>
+        <script>document.write(new Date().getFullYear())</script>, <a href="https://zinglab.com/?utm_source=hotgato" target="_blank">ZingLab LLC</a>
       </p>
-      <p><a href="https://zinglab.com/?utm_source=hotgato" target="_blank"><img
-            src="experiment_36dp_F19E39_FILL0_wght400_GRAD0_opsz40.svg" style="height:24px;width:24px;"></a></p>
+      <a href="https://zinglab.com/?utm_source=hotgato" target="_blank" aria-label="ZingLab"><img src="experiment_36dp_F19E39_FILL0_wght400_GRAD0_opsz40.svg" alt="" width="24" height="24"></a>
     </div>
   </footer>
-
 
   <deleteThisForOfflineMode>
     <!-- Google tag (gtag.js) -->
