@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found | HotGato Speed Reader</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+  <script>
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem('theme'); } catch (e) {}
+      if (!theme) theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Page not found</h1>
+    <p>That page does not exist, or it has moved.</p>
+    <p><a class="btn" href="/">Back to the speed reader</a></p>
+  </main>
+</body>
+</html>
