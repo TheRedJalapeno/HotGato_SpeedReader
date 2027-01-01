@@ -1,51 +1,42 @@
-# HotGato SpeedReader
-**[Try it at hotgato.com](https://hotgato.com/)**, a free speed reading app in your browser.
+# HotGato Speed Reader
 
-Speed Reader for ADHD for rapid serial visual presentation (RSVP)
+## ▶ [Start speed reading at hotgato.com](https://hotgato.com/)
 
-The speed reader is designed to assist users in rapidly reading and comprehending textual content. By breaking text down into manageable chunks and displaying them sequentially at a controlled speed, users can focus on comprehension without the distraction of scanning across lines or pages.
+**The most advanced speed reading tool on the internet.** HotGato is a free RSVP speed reading app that works in your web browser. It is open source, needs no account, and your documents are not uploaded.
 
-### Key Functionality and Features:
+[![HotGato Speed Reader, with the text beside the reader and sliders for speed and text size](assets/hotgato-reader.jpg)](https://hotgato.com/)
 
-1. **Chunk Display:**
-   * The text is divided into "chunks" of a specified number of words, and each chunk is displayed one at a time, allowing readers to absorb small bits of information rapidly.
+## Features
 
-2. **Customizable Speed:**
-   * Users can set their reading speed in Words Per Minute (WPM), ranging from 100 to 1500. This allows for flexibility for both novice readers who want to start slow and speed-reading experts who want to push their limits.
+- **Read 100 to 1,500 words a minute**, one to six words at a time
+- **Open your own files:** TXT, PDF, DOCX, EPUB, RTF, ODT, HTML and Markdown, or paste text
+- **Listen along:** read aloud, with the words following the voice
+- **Keep your place:** the full text sits beside the reader and highlights where you are
+- **Punctuation pauses** you can adjust or turn off, with extra time for numbers and special characters
+- **Reading fonts:** bionic reading, OpenDyslexic, sans-serif, serif and monospace, with adjustable size and color
+- **Light and dark** themes, and a full screen view
+- **Private:** files are read inside your browser, and your settings are saved there too
+- **Android, iPhone, tablet and desktop:** open it in your browser, with nothing to get from an app store
 
-3. **Customizable Chunk Size:**
-   * Users have the ability to determine how many words they see in each chunk (between 1 and 6). This allows users to tailor the experience to their comfort level and reading capability.
+## Get HotGato
 
-4. **Special Punctuation Handling:**
-   * The application intelligently recognizes sentence-ending punctuation and certain special characters, ensuring that they don't disrupt the reading flow. For example, "$3.99" or ".9" are treated as single entities rather than being split inappropriately.
+- [Web app](https://hotgato.com/)
+- [Chrome extension](https://chromewebstore.google.com/detail/hotgato-speed-reader/ogecmlkfllamfilgdigmaifjcbmfhgib)
+- [Firefox add-on](https://addons.mozilla.org/en-US/firefox/addon/hotgato-speed-reader/)
+- [LibreOffice extension](https://hotgato.com/libreoffice)
 
-5. **Adjustable Font Size and Family:**
-   * Users can adjust the font size for better visibility, and can also choose from a variety of font families, including a "Bionic" font where the first two letters of each word are highlighted for enhanced focus.
+## Use it offline
 
-6. **Pause and Resume:**
-   * With a simple click, users can pause their reading session and then resume it whenever they're ready.
+On this page, choose **Code**, then **Download ZIP**. Unzip it and open `index.html` in your browser. There is nothing to install or build. The text box starts empty, so paste some text or upload a file.
 
-7. **Local Storage Integration:**
-   * User preferences, such as chosen speed, chunk size, font size, and font family, are saved locally. This ensures that users don’t have to reset their preferences each time they use the tool.
+## Compare
 
-8. **Smart Text Parsing:**
-   * The tool has been designed to handle various scenarios like multiple spaces, paragraphs, URLs, etc., ensuring that users get a smooth reading experience regardless of the text's structure.
+[Spreeder, Outread and SwiftRead alternatives](https://hotgato.com/best-speed-reading-app): how HotGato compares on price, file types, offline use and fonts.
 
-9. **Sentence Awareness:**
-   * The application is smart enough to recognize when a chunk would split a sentence in a way that disrupts comprehension, adjusting the chunk to preserve the sentence's integrity.
+## License and business use
 
-### Files and offline use:
+HotGato is free for personal use; see [LICENSE](LICENSE). Business use needs a subscription: see the [enterprise plans](https://hotgato.com/enterprise).
 
-Paste text, or open TXT, PDF, DOCX, EPUB, RTF, ODT, HTML or Markdown files. Files are read inside your browser and are not uploaded. To use HotGato offline, download this repository and open `index.html`.
+## Support
 
-### Links:
-
-* [HotGato Speed Reader](https://hotgato.com/)
-* [Spreeder, Outread and SwiftRead alternatives](https://hotgato.com/best-speed-reading-app)
-* [HotGato for LibreOffice](https://hotgato.com/libreoffice)
-* [Chrome extension](https://chromewebstore.google.com/detail/hotgato-speed-reader/ogecmlkfllamfilgdigmaifjcbmfhgib)
-* [Firefox add-on](https://addons.mozilla.org/en-US/firefox/addon/hotgato-speed-reader/)
-
-### Appeal to Users:
-
-Given the rise in information consumption, tools like this speed reader become essential for many who are looking to consume vast amounts of text in shorter periods. The combination of user customization and smart text handling ensures an optimal and flexible reading experience. Whether someone is studying for an exam, going through a report, or just reading for leisure, this tool can enhance their efficiency and comprehension.
+HotGato is made by [ZingLab](https://zinglab.com/). If you want to support it, buy one of my books on [Amazon](https://www.amazon.com/s?k=Robert-Willnow) or [Barnes & Noble](https://www.barnesandnoble.com/search?q=robert%2Bwillnow).
