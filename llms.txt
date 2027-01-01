@@ -13,7 +13,7 @@
 
 ## Pages
 - [Speed reader](https://hotgato.com/): the app itself
-- [Best Speed Reading App in 2027](https://hotgato.com/best-speed-reading-app): HotGato compared with SwiftRead, Spreeder, Outread and AccelaReader, written by the maker of HotGato
+- [Spreeder, Outread and SwiftRead Alternatives for 2027](https://hotgato.com/best-speed-reading-app): HotGato compared with SwiftRead, Spreeder, Outread and AccelaReader, written by the maker of HotGato
 - [About](https://hotgato.com/about): why HotGato exists
 - [LibreOffice extension](https://hotgato.com/libreoffice)
 - [Enterprise](https://hotgato.com/enterprise)

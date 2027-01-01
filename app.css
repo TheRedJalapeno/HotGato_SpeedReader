@@ -111,12 +111,12 @@ select option { background: var(--panel); color: var(--text); }
 .info { display: flex; flex-direction: column; gap: 28px; border-top: 1px solid var(--line); margin-top: 8px; }
 .columns { display: flex; flex-wrap: wrap; gap: 40px; }
 .info .columns > section { flex: 1 1 340px; }
-.info h3 { font-size: 22px; margin-bottom: 10px; }
+.info h2 { font-size: 22px; margin-bottom: 10px; }
 .info p { margin-bottom: 12px; }
 .info ul { padding-left: 20px; margin-bottom: 16px; }
 .info li { margin-bottom: 8px; }
 .faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 4px 40px; }
-.faq h4 { margin-bottom: 4px; }
+.faq h3 { font-size: 1em; margin-bottom: 4px; }
 .sitename { flex: 1; font-size: 20px; font-weight: 700; line-height: 1.2; }
 .sitename a { color: var(--text); }
 .article { max-width: 900px; margin: 0 auto; }

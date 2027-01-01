@@ -2,3 +2,5 @@
 
 .dev.vars
 .wrangler/
+# Files handed over for a task, never published
+temp/
